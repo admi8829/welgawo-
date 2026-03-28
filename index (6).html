@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>welgawo AI CHAT </title>
+    <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <style>
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    margin: 0;
+    padding: 0;
+    background-color: #f0f2f5; 
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+}
+
+.chat-container {
+    display: flex;
+    width: 98%;
+    max-width: 1600px;
+    height: 95vh;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 4px 24px rgba(0, 0, 0, 0.1);
+    background-color: #fff;
+}
+
+.main-chat {
+    flex-grow: 1;
+    display: flex;
+    flex-direction: column;
+    background-color: #ffffff; 
+    position: relative; 
+}
+
+.header {
+    background-color: #fff;
+    padding: 15px 25px;
+    border-bottom: 1px solid #eaeaea;
+    text-align: center;
+}
+
+.title {
+    margin: 0;
+    font-size: 24px;
+    color: #1a73e8;
+    font-weight: 600;
+}
+
+.chat-content {
+    flex-grow: 1;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column; 
+    color: #333;
+    padding: 30px;
+    scroll-behavior: smooth;
+}
+
+.welcome-screen {
+    max-width: 700px;
+    margin: auto;
+    text-align: center;
+}
+
+.welcome-screen h1 {
+    font-size: 32px;
+    color: #333;
+    margin-bottom: 10px;
+}
+
+.welcome-screen p {
+    font-size: 18px;
+    color: #666;
+}
+
+.chat-input-area {
+    padding: 25px 40px;
+    background-color: #fff;
+    border-top: 1px solid #eaeaea;
+    display: flex;
+    align-items: center;
+}
+
+#user-input {
+    flex-grow: 1;
+    padding: 15px 25px;
+    border: 1px solid #ddd;
+    border-radius: 30px;
+    margin-right: 15px;
+    font-size: 18px;
+    outline: none;
+    transition: border-color 0.3s;
+}
+
+#user-input:focus {
+    border-color: #1a73e8;
+}
+
+#send-btn {
+    background-color: #1a73e8;
+    color: white;
+    border: none;
+    border-radius: 50%;
+    width: 55px;
+    height: 55px;
+    cursor: pointer;
+    font-size: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background-color 0.2s;
+}
+
+#send-btn:hover {
+    background-color: #1557b0;
+}
+
+.message {
+    display: flex;
+    flex-direction: column;
+    margin-bottom: 25px; 
+    width: 100%;
+}
+
+.message-bubble {
+    padding: 15px 22px;
+    border-radius: 18px;
+    line-height: 1.7; 
+    word-wrap: break-word;
+    max-width: 80%;
+    font-size: 17px;
+}
+
+.user {
+    align-items: flex-end;
+}
+
+.user .message-bubble {
+    background-color: #f1f3f4;
+    color: black;
+    border-bottom-right-radius: 4px;
+    font-weight: 500;
+}
+
+.bot {
+    align-items: flex-start;
+}
+
+.bot .message-bubble {
+    color: #000000; 
+}
+
+.bot .sentence-divider {
+    display: block;
+    height: 1px;
+    background-color: #e8e8e8;
+    margin: 10px 0;
+    width: 100%;
+}
+
+.completion-status {
+    font-size: 12px;
+    color: #4caf50;
+    margin-top: 5px;
+    margin-left: 15px;
+    font-weight: bold;
+    opacity: 0;
+    transition: opacity 0.5s ease;
+}
+
+.bot.loading .message-bubble {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 60px;
+}
+
+.spinner {
+    width: 25px;
+    height: 25px;
+    border: 3px solid rgba(26, 115, 232, 0.2);
+    border-top-color: #1a73e8;
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+@media (max-width: 768px) {
+    .chat-container {
+        width: 100%;
+        height: 100vh;
+        border-radius: 0;
+    }
+    .message-bubble {
+        max-width: 90%;
+        font-size: 16px;
+    }
+    .chat-input-area {
+        padding: 15px;
+    }
+}
+
+.well {
+    text-align: center;
+}
+</style>
+</head>
+<body>
+    <div class="chat-container">
+        <div class="main-chat">
+            <div class="header">
+                <h2 class="title">Welgawo AI</h2>
+            </div>
+            
+            <div class="chat-content" id="chat-content">
+                <div class="welcome-screen" id="welcome-screen">
+                    <div class="well">
+                    <h1>Welcome! to welgawo first generation AI</h1>
+                    <p>How can I help you today?</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="chat-input-area">
+                <input type="text" id="user-input" placeholder="Type your message here...">
+                <button id="send-btn">➤</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+    window.MathJax = {
+        tex: {
+            inlineMath: [['$', '$'], ['\\(', '\\)']],
+            displayMath: [['$$', '$$'], ['\\[', '\\]']]
+        }
+    };
+
+    document.addEventListener('DOMContentLoaded', () => { 
+    const GEMINI_API_KEY = "AIzaSyA8zIPwVtA2X0K5-xkBV-gnBqyi7Fnc4JA";
+    //AIzaSyB_7eEOgfzxlfRlHjdfuFbNSLfm_jEZJjc
+    //telegram:AIzaSyD4Zk8U-lVY936BgHXQNSdFtUZyhxNnt6c
+    const sendBtn = document.getElementById('send-btn');
+    const userInput = document.getElementById('user-input');
+    const chatContent = document.getElementById('chat-content');
+    const welcomeScreen = document.getElementById('welcome-screen');
+
+    let chatHistory = [];
+    let isUserScrolling = false;
+
+    chatContent.addEventListener('scroll', () => {
+        const threshold = 100;
+        const isAtBottom = chatContent.scrollHeight - chatContent.scrollTop <= chatContent.clientHeight + threshold;
+        isUserScrolling = !isAtBottom;
+    });
+
+    function addMessage(content, sender, isLoading = false) {
+        if (welcomeScreen.style.display !== 'none') {
+            welcomeScreen.style.display = 'none';
+        }
+
+        const messageDiv = document.createElement('div');
+        messageDiv.classList.add('message', sender);
+        
+        const bubble = document.createElement('div');
+        bubble.classList.add('message-bubble');
+        
+        messageDiv.appendChild(bubble);
+
+        if (sender === 'bot' && !isLoading) {
+            const status = document.createElement('div');
+            status.classList.add('completion-status');
+            status.innerText = "✔ Response Complete";
+            messageDiv.appendChild(status);
+        }
+
+        chatContent.appendChild(messageDiv);
+
+        if (isLoading) {
+            messageDiv.classList.add('loading');
+            bubble.innerHTML = '<div class="spinner"></div>';
+        } else {
+            bubble.innerHTML = content;
+        }
+
+        chatContent.scrollTop = chatContent.scrollHeight; 
+        return messageDiv;
+    }
+
+    function processResponseText(text) {
+        let html = text.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+        html = html.replace(/([።\.!\?])\s+(?![0-9])/g, '$1<span class="sentence-divider"></span>');
+        return html;
+    }
+
+    async function startTypingEffect(element, text) {
+        const bubble = element.querySelector('.message-bubble');
+        bubble.innerHTML = ''; 
+        
+        let i = 0;
+        const speed = 10; 
+
+        function type() {
+            if (i < text.length) {
+                const currentText = text.substring(0, i + 1);
+                bubble.innerHTML = processResponseText(currentText);
+                i++;
+                
+                if (!isUserScrolling) {
+                    chatContent.scrollTop = chatContent.scrollHeight;
+                }
+                
+                setTimeout(type, speed);
+            } else {
+                if (window.MathJax) {
+                    MathJax.typesetPromise([bubble]);
+                }
+                const statusLabel = element.querySelector('.completion-status');
+                if (statusLabel) {
+                    statusLabel.style.opacity = '1';
+                }
+                
+                isUserScrolling = false; 
+            }
+        }
+        type();
+    }
+
+    async function handleSend() {
+        const userMessage = userInput.value.trim();
+        if (!userMessage) return;
+        
+        addMessage(userMessage, 'user');
+        userInput.value = ''; 
+        userInput.focus();
+        userInput.disabled = true;
+        sendBtn.disabled = true;
+        
+        let loadingMessageElement = addMessage('', 'bot', true);
+
+        chatHistory.push({ role: "user", parts: [{ text: userMessage }] });
+
+        try {
+            const response = await fetch(
+                `https://generativelanguage.googleapis.com/v1/models/gemini-2.5-flash:generateContent?key=${GEMINI_API_KEY}`,
+                {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        contents: chatHistory,
+                    }),
+                }
+            );
+
+            const data = await response.json();
+            let geminiResponseText = '';
+
+            if (response.ok) {
+                if (data.candidates && data.candidates[0]?.content?.parts?.[0]) {
+                    geminiResponseText = data.candidates[0].content.parts[0].text;
+                    chatHistory.push({ role: "model", parts: [{ text: geminiResponseText }] });
+                } else {
+                    geminiResponseText = 'ይቅርታ፣ ምላሽ ማግኘት አልቻልኩም።';
+                }
+            } else {
+                geminiResponseText = `ስህተት ተከስቷል: ${data.error?.message || response.statusText}`;
+            }
+            
+            loadingMessageElement.classList.remove('loading');
+            
+            const status = document.createElement('div');
+            status.classList.add('completion-status');
+            status.innerText = "✔ Response Complete";
+            loadingMessageElement.appendChild(status);
+
+            startTypingEffect(loadingMessageElement, geminiResponseText);
+
+        } catch (error) {
+            loadingMessageElement.classList.remove('loading');
+            loadingMessageElement.querySelector('.message-bubble').textContent = `የግንኙነት ስህተት: ${error.message}`;
+        } finally {
+            userInput.disabled = false;
+            sendBtn.disabled = false;
+            userInput.focus();
+        }
+    }
+
+    sendBtn.addEventListener('click', handleSend);
+    userInput.addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            handleSend();
+        }
+    });
+});
+    </script>
+</body>
+</html>
